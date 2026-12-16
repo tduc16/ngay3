@@ -8,6 +8,9 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 @Entity
 @Table(name = "users")
@@ -15,10 +18,17 @@ public class User {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
+	@NotBlank(message = "Tên không được để trống")
 	private String name;
+
+	@NotNull(message = "Tuổi không được để trống")
+	@Positive(message = "Tuổi phải lớn hơn 0")
 	private Integer age;
+
 	private String address;
 	private String phone;
+
+	@NotBlank(message = "Email không được để trống")
 	private String email;
 	public User() {
 	}

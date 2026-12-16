@@ -122,7 +122,9 @@
                 show(404, "Không tìm thấy user có id = " + id);
             } else {
                 show(res.status, await res.json());
-                clearForm();
+                if (res.ok) {
+                    clearForm();
+                }
             }
             loadUsers();
         }
@@ -143,7 +145,6 @@
             document.getElementById("mode").textContent = "Đang thêm mới";
         }
 
-        // Tự tải danh sách khi mở trang
         loadUsers();
     </script>
 </body>
