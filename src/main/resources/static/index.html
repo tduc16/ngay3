@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Test CRUD User</title>
+</head>
+<body>
+    <h2>Danh sách User</h2>
+    <button onclick="loadUsers()">Tải lại danh sách</button>
+    <table border="1" cellpadding="5">
+        <thead>
+            <tr>
+                <th>ID</th><th>Name</th><th>Age</th><th>Address</th><th>Phone</th><th>Email</th><th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody id="userTable"></tbody>
+    </table>
+
+    <h2>Thêm / Sửa User</h2>
+    <p id="mode">Đang thêm mới</p>
+    Name: <input id="name"><br>
+    Age: <input id="age" type="number"><br>
+    Address: <input id="address"><br>
+    Phone: <input id="phone"><br>
+    Email: <input id="email"><br>
+    <button onclick="saveUser()">Lưu</button>
+    <button onclick="clearForm()">Xóa form</button>
+
+    <h2>Tìm User theo ID</h2>
+    <input id="searchId" placeholder="Nhập ID (thử 99 để xem 404)">
+    <button onclick="findUser()">Tìm</button>
+
+    <h2>Kết quả</h2>
+    <pre id="result"></pre>
+
+    <script>
+        const API = "/api/users";
+
+        // Lưu id của user đang sửa. null = đang thêm mới
+        let editingId = null;
+
+        // Hiển thị kết quả: mã HTTP + dữ liệu
+        function show(status, data) {
+            document.getElementById("result").textContent =
+                    "Status: " + status + "\n" + (data ? JSON.stringify(data, null, 2) : "");
+        }
+
+        // 1. GET /api/users - lấy danh sách
+        async function loadUsers() {
+            const res = await fetch(API);
+            const users = await res.json();
+
+            let rows = "";
+            for (const u of users) {
+                rows += "<tr>"
+                    + "<td>" + u.id + "</td>"
+                    + "<td>" + u.name + "</td>"
+                    + "<td>" + u.age + "</td>"
+                    + "<td>" + u.address + "</td>"
+                    + "<td>" + u.phone + "</td>"
+                    + "<td>" + u.email + "</td>"
+                    + "<td>"
+                    + "<button onclick='editUser(" + u.id + ")'>Sửa</button> "
+                    + "<button onclick='deleteUser(" + u.id + ")'>Xóa</button>"
+                    + "</td>"
+                    + "</tr>";
+            }
+            document.getElementById("userTable").innerHTML = rows;
+        }
+
+        // 2. GET /api/users/{id} - tìm 1 user
+        async function findUser() {
+            const id = document.getElementById("searchId").value;
+            const res = await fetch(API + "/" + id);
+            if (res.status === 404) {
+                show(404, "Không tìm thấy user có id = " + id);
+                return;
+            }
+            show(res.status, await res.json());
+        }
+
+        // Bấm "Sửa": lấy user theo id rồi đổ dữ liệu vào form
+        async function editUser(id) {
+            const res = await fetch(API + "/" + id);
+            const u = await res.json();
+            editingId = u.id;
+            document.getElementById("mode").textContent = "Đang sửa user id = " + u.id;
+            document.getElementById("name").value = u.name;
+            document.getElementById("age").value = u.age;
+            document.getElementById("address").value = u.address;
+            document.getElementById("phone").value = u.phone;
+            document.getElementById("email").value = u.email;
+        }
+
+        // 3. POST (thêm mới) hoặc 4. PUT (cập nhật)
+        async function saveUser() {
+            const id = editingId;
+            const user = {
+                name: document.getElementById("name").value,
+                age: document.getElementById("age").value,
+                address: document.getElementById("address").value,
+                phone: document.getElementById("phone").value,
+                email: document.getElementById("email").value
+            };
+
+            let res;
+            if (id === null) {
+                res = await fetch(API, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(user)
+                });
+            } else {
+                res = await fetch(API + "/" + id, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(user)
+                });
+            }
+
+            if (res.status === 404) {
+                show(404, "Không tìm thấy user có id = " + id);
+            } else {
+                show(res.status, await res.json());
+                clearForm();
+            }
+            loadUsers();
+        }
+
+        // 5. DELETE /api/users/{id} - xóa user
+        async function deleteUser(id) {
+            if (!confirm("Xóa user id = " + id + "?")) return;
+            const res = await fetch(API + "/" + id, { method: "DELETE" });
+            show(res.status, res.status === 204 ? "Đã xóa" : "Không tìm thấy");
+            loadUsers();
+        }
+
+        function clearForm() {
+            for (const f of ["name", "age", "address", "phone", "email"]) {
+                document.getElementById(f).value = "";
+            }
+            editingId = null;
+            document.getElementById("mode").textContent = "Đang thêm mới";
+        }
+
+        // Tự tải danh sách khi mở trang
+        loadUsers();
+    </script>
+</body>
+</html>
