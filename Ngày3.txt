@@ -1,0 +1,48 @@
+# NOTE NGHIÊN CỨU – NGÀY 3
+ Chủ đề: Spring Boot – JPA, CRUD, Validation và DTO
+1. Câu hỏi nghiên cứu
+Tập trung tìm hiểu cách Spring Boot làm việc với Database và xây dựng API CRUD.
+Một số câu hỏi đặt ra:
+- `@Entity`, `@Id`, `@GeneratedValue` có vai trò gì?
+- `JpaRepository` giúp thao tác với Database như thế nào?
+- H2 Database là gì và làm thế nào để kiểm tra dữ liệu bằng H2 Console?
+- Các phương thức GET, POST, PUT, DELETE được sử dụng trong trường hợp nào?
+- Làm thế nào để xây dựng đầy đủ 5 endpoint CRUD và trả về 404 khi không tìm thấy dữ liệu?
+- `@NotBlank`, `@Positive`, `@Valid` dùng để kiểm tra dữ liệu như thế nào?
+- Tại sao nên sử dụng DTO thay vì trả Entity trực tiếp?
+- `@RestControllerAdvice` có tác dụng gì trong việc xử lý lỗi?
+2. Nguồn đã tìm hiểu
+- Nội dung bài học và các ví dụ thực hành Spring Boot.
+- Các câu hỏi và tình huống phát sinh trong quá trình xây dựng API.
+- Sử dụng AI để thử nghiệm việc trả Entity trực tiếp từ API và tìm hiểu lý do cần sử dụng DTO.
+3. Kiến thức trước đây và kết quả thử nghiệm
+3.1. Tìm hiểu JPA và JpaRepository**
+Tìm hiểu cách Spring Boot kết nối và làm việc với Database thông qua Spring Data JPA.
+- `@Entity`: Đánh dấu một class là thực thể được ánh xạ với bảng trong Database.
+- `@Id`: Xác định khóa chính của bảng.
+- `@GeneratedValue`: Hỗ trợ tự động tạo giá trị cho khóa chính.
+Tìm hiểu cách sử dụng H2 Database và H2 Console để kiểm tra dữ liệu sau khi thực hiện các thao tác với API.
+3.2. Thực hành xây dựng API CRUD**
+Thực hành xây dựng API quản lý Book với các thuộc tính gồm `id`, `title`, `author`, `price`.
+Các chức năng cần thực hiện:
+- POST: Thêm sách mới.
+- GET: Lấy danh sách sách.
+- GET theo ID: Lấy thông tin một cuốn sách.
+- PUT: Cập nhật thông tin sách.
+- DELETE: Xóa sách.
+3.3. Tìm hiểu Validation**
+Tìm hiểu cách kiểm tra dữ liệu đầu vào bằng các annotation:
+- `@NotBlank`: Không cho phép chuỗi bị null, rỗng hoặc chỉ chứa khoảng trắng.
+- `@Positive`: Yêu cầu giá trị phải lớn hơn 0.
+- `@Valid`: Kích hoạt kiểm tra các điều kiện Validation khi nhận dữ liệu từ Client.
+Ví dụ, tên sách không được để trống và giá sách phải lớn hơn 0. Nếu dữ liệu không hợp lệ, API cần trả về lỗi 400 Bad Request.
+3.4. Nghiên cứu về DTO**
+Qua quá trình tìm hiểu, tôi hiểu được lý do cần sử dụng DTO:
+- Tách biệt cấu trúc Database với dữ liệu giao tiếp giữa Client và Server.
+- Hạn chế việc để lộ những thông tin không cần thiết của Entity.
+- Dễ dàng kiểm tra dữ liệu đầu vào theo từng API.
+- Khi thay đổi cấu trúc Database sẽ hạn chế ảnh hưởng đến phía Frontend.
+5. Áp dụng vào thực tế
+Áp dụng các kiến thức đã học vào project `book-api` với Entity Book gồm các thuộc tính `id`, `title`, `author`, `price`.
+Mục tiêu là hoàn thiện các API CRUD, kiểm tra dữ liệu đầu vào, xử lý lỗi 404 và thử nghiệm API bằng Postman hoặc curl.
+
