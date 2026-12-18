@@ -2,6 +2,9 @@ package com.ngay3.Ngay3.controller;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -11,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ngay3.Ngay3.entity.Book;
@@ -29,6 +33,13 @@ public class BookController {
 	@GetMapping
 	public ResponseEntity<List<Book>> getAll() {
 		return ResponseEntity.ok(bookService.getAll());
+	}
+
+	@GetMapping("/search")
+	public ResponseEntity<Page<Book>> searchByAuthor(
+			@RequestParam(required = false) String author,
+			@PageableDefault(size = 5) Pageable pageable) {
+		return ResponseEntity.ok(bookService.findByAuthor(author, pageable));
 	}
 
 	@GetMapping("/{id}")

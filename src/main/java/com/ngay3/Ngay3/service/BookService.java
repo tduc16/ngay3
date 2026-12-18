@@ -2,6 +2,8 @@ package com.ngay3.Ngay3.service;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import com.ngay3.Ngay3.entity.Book;
@@ -18,6 +20,13 @@ public class BookService {
 
 	public List<Book> getAll() {
 		return bookRepository.findAll();
+	}
+
+	public Page<Book> findByAuthor(String author, Pageable pageable) {
+		if (author == null || author.isBlank()) {
+			return bookRepository.findAll(pageable);
+		}
+		return bookRepository.findByAuthorContainingIgnoreCase(author.trim(), pageable);
 	}
 
 	public Book getById(Long id) {

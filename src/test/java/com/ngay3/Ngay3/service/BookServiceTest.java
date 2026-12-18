@@ -12,6 +12,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import com.ngay3.Ngay3.entity.Book;
 import com.ngay3.Ngay3.repository.BookRepository;
@@ -75,5 +79,35 @@ class   xBookServiceTest {
 		assertThrows(RuntimeException.class, () -> {
 			bookService.create(book);
 		});
+	}
+
+	@Test
+	void testFindByAuthor_ThanhCong() {
+		Pageable pageable = PageRequest.of(0, 2);
+		Book b1 = new Book(1L, "Java Co Ban", "Nguyen Van A", 100.0);
+		Book b2 = new Book(2L, "Java Nang Cao", "Nguyen Van A", 150.0);
+		Page<Book> mockPage = new PageImpl<>(List.of(b1, b2), pageable, 2);
+
+		when(bookRepository.findByAuthorContainingIgnoreCase("Nguyen", pageable)).thenReturn(mockPage);
+
+		Page<Book> result = bookService.findByAuthor("  Nguyen  ", pageable);
+
+		assertEquals(2, result.getContent().size());
+		assertEquals(2, result.getTotalElements());
+		assertEquals("Java Co Ban", result.getContent().get(0).getTitle());
+	}
+
+	@Test
+	void testFindByAuthor_AuthorRong_TraVeTatCa() {
+		Pageable pageable = PageRequest.of(0, 5);
+		Book b1 = new Book(1L, "Java Co Ban", "Nguyen Van A", 100.0);
+		Page<Book> mockPage = new PageImpl<>(List.of(b1), pageable, 1);
+
+		when(bookRepository.findAll(pageable)).thenReturn(mockPage);
+
+		Page<Book> result = bookService.findByAuthor("   ", pageable);
+
+		assertEquals(1, result.getTotalElements());
+		assertEquals("Java Co Ban", result.getContent().get(0).getTitle());
 	}
 }
